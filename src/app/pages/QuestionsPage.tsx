@@ -9,6 +9,7 @@ import {
   Box,
   Card,
   CardContent,
+  Chip,
   InputAdornment,
   Paper,
   Table,
@@ -24,12 +25,19 @@ import { apiRequest } from "../services/api";
 
 interface Question {
   id: string;
-  noiDungCH: string;
-  cauTL: string;
-  ngayTao: string;
+  section?: string;
+  type?: string;
+  text?: string;
+  options?: any;
+  // Dự phòng trường hợp backend trả về tên cột gốc
+  MaCauHoi?: string;
+  NoiDung?: string;
+  DanhSachLuaChon?: any;
+  PhanMuc?: string;
 }
 
 const orange = "#f59e0b";
+const orangeLight = "#fef3c7";
 const borderColor = "#e5e7eb";
 const textMain = "#111827";
 const textMuted = "#6b7280";
@@ -37,38 +45,49 @@ const textMuted = "#6b7280";
 export function QuestionsPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null); // State for viewing details
+  const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
 
   useEffect(() => {
-    apiRequest("/admin/questions")
-      .then(res => {
+    apiRequest("/questions")
+      .then((res) => {
         if (res.success) {
-          setQuestions(res.questions || []);
+          const list = res.questions || res.data || [];
+          setQuestions(Array.isArray(list) ? list : []);
         }
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error("Lỗi tải câu hỏi:", err));
   }, []);
 
-  const filteredQuestions = questions.filter((question) =>
-    (question.noiDungCH || "").toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const handleViewDetails = (question: Question) => {
-    setSelectedQuestion(question);
+  const getQuestionId = (q: Question) => q.id || q.MaCauHoi || "—";
+  const getQuestionText = (q: Question) => q.text || q.NoiDung || "";
+  const getQuestionSection = (q: Question) => q.section || q.PhanMuc || "—";
+  const getQuestionOptions = (q: Question) => {
+    const raw = q.options ?? q.DanhSachLuaChon;
+    if (!raw) return "[]";
+    return typeof raw === "string" ? raw : JSON.stringify(raw);
   };
+
+  const formatJsonPretty = (raw: any) => {
+    if (!raw) return "[]";
+    try {
+      const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+      return JSON.stringify(obj, null, 2);
+    } catch {
+      return String(raw);
+    }
+  };
+
+  const filteredQuestions = questions.filter(
+    (question) =>
+      getQuestionText(question).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getQuestionId(question).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getQuestionSection(question).toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <Box>
-      {/* Tiêu đề trang */}
       <Box sx={{ mb: 2.5 }}>
-        <Typography
-          sx={{
-            fontSize: 30,
-            fontWeight: 700,
-            color: textMain,
-            letterSpacing: "-0.03em",
-          }}
-        >
+        <Typography sx={{ fontSize: 30, fontWeight: 700, color: textMain, letterSpacing: "-0.03em" }}>
           Quản lý Ngân hàng câu hỏi
         </Typography>
         <Typography sx={{ color: textMuted, mt: 0.5, fontSize: 15 }}>
@@ -76,14 +95,13 @@ export function QuestionsPage() {
         </Typography>
       </Box>
 
-      {/* Thanh tìm kiếm (Tra cứu) */}
       <Card elevation={0} sx={cardSx}>
         <CardContent sx={{ p: 2.5 }}>
           <Typography sx={{ fontSize: 18, fontWeight: 700, color: textMain }}>
             Tra cứu câu hỏi
           </Typography>
           <Typography sx={{ fontSize: 14, color: textMuted, mt: 0.5, mb: 2 }}>
-            Tìm kiếm câu hỏi theo nội dung
+            Tìm kiếm câu hỏi theo mã, phân mục hoặc nội dung
           </Typography>
 
           <TextField
@@ -106,93 +124,53 @@ export function QuestionsPage() {
         </CardContent>
       </Card>
 
-      {/* Danh sách câu hỏi */}
       <Card elevation={0} sx={{ ...cardSx, mb: 0 }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography
-            sx={{
-              fontSize: 18,
-              fontWeight: 700,
-              color: textMain,
-              mb: 2,
-            }}
-          >
+          <Typography sx={{ fontSize: 18, fontWeight: 700, color: textMain, mb: 2 }}>
             Danh sách câu hỏi ({filteredQuestions.length})
           </Typography>
 
-          <TableContainer
-            component={Paper}
-            elevation={0}
-            sx={{
-              border: `1px solid ${borderColor}`,
-              borderRadius: "14px",
-              overflow: "hidden",
-            }}
-          >
+          <TableContainer component={Paper} elevation={0} sx={{ border: `1px solid ${borderColor}`, borderRadius: "14px", overflow: "hidden" }}>
             <Table>
               <TableHead>
                 <TableRow sx={{ bgcolor: "#f9fafb" }}>
-                  {["Mã CH", "Nội dung câu hỏi", "Đáp án JSON", "Ngày tạo"].map(
-                    (head) => ( // Removed "Thao tác" from here, will add a new column for it
-                      <TableCell
-                        key={head}
-                        sx={{
-                          fontSize: 13,
-                          fontWeight: 700,
-                          color: "#4b5563",
-                          borderBottom: `1px solid ${borderColor}`,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {head}
-                      </TableCell>
-                    )
-                  )}
+                  {["Mã CH", "Phân mục", "Nội dung câu hỏi", "Đáp án JSON"].map((head) => (
+                    <TableCell
+                      key={head}
+                      sx={{ fontSize: 13, fontWeight: 700, color: "#4b5563", borderBottom: `1px solid ${borderColor}`, whiteSpace: "nowrap" }}
+                    >
+                      {head}
+                    </TableCell>
+                  ))}
                   <TableCell
                     align="right"
-                    sx={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: "#4b5563",
-                      borderBottom: `1px solid ${borderColor}`,
-                      whiteSpace: "nowrap",
-                    }}
+                    sx={{ fontSize: 13, fontWeight: 700, color: "#4b5563", borderBottom: `1px solid ${borderColor}`, whiteSpace: "nowrap" }}
                   >
                     Thao tác
-                      </TableCell>
+                  </TableCell>
                 </TableRow>
               </TableHead>
 
               <TableBody>
                 {filteredQuestions.map((question) => (
                   <TableRow
-                    key={question.id}
+                    key={getQuestionId(question)}
                     hover
-                    sx={{
-                      "& td": {
-                        borderBottom: `1px solid ${borderColor}`,
-                      },
-                      "&:last-child td": {
-                        borderBottom: 0,
-                      },
-                    }}
+                    sx={{ "& td": { borderBottom: `1px solid ${borderColor}` }, "&:last-child td": { borderBottom: 0 } }}
                   >
                     <TableCell>
-                      <Typography
-                        sx={{
-                          fontSize: 13,
-                          fontWeight: 700,
-                          color: textMuted,
-                          fontFamily: "monospace",
-                        }}
-                      >
-                        {question.id}
+                      <Typography sx={{ fontSize: 13, fontWeight: 700, color: textMuted, fontFamily: "monospace" }}>
+                        {getQuestionId(question)}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
+                      <Chip label={getQuestionSection(question)} size="small" sx={{ bgcolor: orangeLight, color: "#92400e", fontWeight: 600 }} />
+                    </TableCell>
+
+                    <TableCell>
                       <Typography
-                        title={question.noiDungCH}
+                        title={getQuestionText(question)}
                         sx={{
                           fontSize: 14,
                           fontWeight: 600,
@@ -204,13 +182,13 @@ export function QuestionsPage() {
                           WebkitBoxOrient: "vertical",
                         }}
                       >
-                        {question.noiDungCH}
+                        {getQuestionText(question)}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
                       <Typography
-                        title={question.cauTL}
+                        title={getQuestionOptions(question)}
                         sx={{
                           fontFamily: "monospace",
                           fontSize: 12,
@@ -222,21 +200,15 @@ export function QuestionsPage() {
                           WebkitBoxOrient: "vertical",
                         }}
                       >
-                        {question.cauTL || "—"}
+                        {getQuestionOptions(question)}
                       </Typography>
                     </TableCell>
 
-                    <TableCell>
-                      <Typography sx={{ fontSize: 13, color: textMuted, whiteSpace: "nowrap" }}>
-                          {question.ngayTao ? new Date(question.ngayTao).toLocaleDateString("vi-VN") : "—"}
-                        </Typography>
-                    </TableCell>
-                    
                     <TableCell align="right">
                       <Button
                         variant="text"
                         size="small"
-                        onClick={() => handleViewDetails(question)}
+                        onClick={() => setSelectedQuestion(question)}
                         sx={{ minWidth: 36, color: orange, "&:hover": { bgcolor: orangeLight } }}
                       >
                         <Visibility sx={{ fontSize: 20 }} />
@@ -247,11 +219,9 @@ export function QuestionsPage() {
 
                 {filteredQuestions.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5}> {/* Adjusted colspan to 5 for the new "Thao tác" column */}
+                    <TableCell colSpan={5}>
                       <Box sx={{ py: 5, textAlign: "center" }}>
-                        <Typography sx={{ color: textMuted }}>
-                          Không tìm thấy câu hỏi nào.
-                        </Typography>
+                        <Typography sx={{ color: textMuted }}>Không tìm thấy câu hỏi nào.</Typography>
                       </Box>
                     </TableCell>
                   </TableRow>
@@ -262,41 +232,26 @@ export function QuestionsPage() {
         </CardContent>
       </Card>
 
-      {/* Dialog xem chi tiết câu hỏi */}
-      <Dialog
-        open={!!selectedQuestion}
-        onClose={() => setSelectedQuestion(null)}
-        fullWidth
-        maxWidth="md"
-      >
-        <DialogTitle sx={{ fontWeight: 700, color: textMain }}>
-          Chi tiết câu hỏi
-        </DialogTitle>
+      <Dialog open={!!selectedQuestion} onClose={() => setSelectedQuestion(null)} fullWidth maxWidth="md">
+        <DialogTitle sx={{ fontWeight: 700, color: textMain }}>Chi tiết câu hỏi</DialogTitle>
         <DialogContent dividers>
           {selectedQuestion && (
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
                 Nội dung câu hỏi:
               </Typography>
-              <Typography sx={{ mb: 2 }}>
-                {selectedQuestion.noiDungCH}
-              </Typography>
+              <Typography sx={{ mb: 2 }}>{getQuestionText(selectedQuestion)}</Typography>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
-                Đáp án JSON:
+                Danh sách lựa chọn (JSON):
               </Typography>
-              <Typography
-                component="pre"
-                sx={{ bgcolor: "#f5f5f5", p: 2, borderRadius: "8px", overflowX: "auto" }}
-              >
-                {JSON.stringify(JSON.parse(selectedQuestion.cauTL), null, 2)}
+              <Typography component="pre" sx={{ bgcolor: "#f5f5f5", p: 2, borderRadius: "8px", overflowX: "auto", fontSize: 13 }}>
+                {formatJsonPretty(selectedQuestion.options ?? selectedQuestion.DanhSachLuaChon)}
               </Typography>
             </Box>
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setSelectedQuestion(null)} color="primary">
-            Đóng
-          </Button>
+          <Button onClick={() => setSelectedQuestion(null)}>Đóng</Button>
         </DialogActions>
       </Dialog>
     </Box>
@@ -309,10 +264,7 @@ const inputSx = {
     bgcolor: "#fff",
     "& fieldset": { borderColor },
     "&:hover fieldset": { borderColor: orange },
-    "&.Mui-focused fieldset": {
-      borderColor: orange,
-      borderWidth: "1px",
-    },
+    "&.Mui-focused fieldset": { borderColor: orange, borderWidth: "1px" },
   },
   "& .MuiInputBase-input": { fontSize: 14 },
   "& .MuiInputLabel-root.Mui-focused": { color: orange },
@@ -324,18 +276,3 @@ const cardSx = {
   bgcolor: "#fff",
   mb: 3,
 };
-
-const orangeLight = "#fef3c7"; // Added for hover effect on buttons
-
-const primaryButtonSx = { // Added for consistency, though not directly used in this diff
-  bgcolor: orange,
-  textTransform: "none",
-  borderRadius: "10px",
-  fontWeight: 700,
-  boxShadow: "none",
-  "&:hover": {
-    bgcolor: orange,
-    boxShadow: "none",
-  },
-};
-

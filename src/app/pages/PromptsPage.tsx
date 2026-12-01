@@ -75,7 +75,7 @@ export function PromptsPage() {
 
   const refreshPrompts = async () => {
     try {
-      const res = await apiRequest("/admin/prompts");
+      const res = await apiRequest("/prompts");
       if (res.success) {
         setPrompts(res.prompts || []);
       }
@@ -172,7 +172,7 @@ export function PromptsPage() {
       return;
     }
     try {
-      const res = await apiRequest("/admin/prompts", {
+      const res = await apiRequest("/prompts", {
         method: "POST",
         body: JSON.stringify(formData)
       });
@@ -216,7 +216,7 @@ export function PromptsPage() {
     }
     if (!editingPrompt) return;
     try {
-      const res = await apiRequest(`/admin/prompts/${editingPrompt.id}`, {
+      const res = await apiRequest(`/prompts/${editingPrompt.id}`, {
         method: "PUT",
         body: JSON.stringify(formData)
       });
@@ -238,7 +238,7 @@ export function PromptsPage() {
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa prompt này?")) {
       try {
-        const res = await apiRequest(`/admin/prompts/${id}`, {
+        const res = await apiRequest(`/prompts/${id}`, {
           method: "DELETE"
         });
         await refreshPrompts();
@@ -253,18 +253,18 @@ export function PromptsPage() {
   const isFormValid = !codeError && !titleError && !versionError && !contentError && formData.code.trim() && formData.title.trim() && formData.version.trim() && formData.content.trim();
 
   const getStatusLabel = (status: string) => {
-  return status === "active"
-    ? "Hoạt động"
-    : "Bảo trì";
+    return status === "active"
+      ? "Hoạt động"
+      : "Bảo trì";
   };
 
   const getStatusStyle = (status: string) => {
-  return status === "active"
-    ? {
+    return status === "active"
+      ? {
         bgcolor: "#dcfce7",
         color: "#15803d",
       }
-    : {
+      : {
         bgcolor: "#fee2e2",
         color: "#b91c1c",
       };
@@ -377,7 +377,7 @@ export function PromptsPage() {
         placeholder="Nhập mô tả ngắn gọn"
         value={formData.description}
         onChange={(e) => { // No specific validation for description length, but keeping the structure
-          setFormData({ ...formData, description: e.target.value }); 
+          setFormData({ ...formData, description: e.target.value });
           const value = e.target.value.trim();
           if (value.length > 1000) { // Example max length
             // You might want to add a state for description error if needed
@@ -415,362 +415,362 @@ export function PromptsPage() {
   );
 
   return (
-  <Box>
-    {/* 1. Thông báo Toast (Snackbar) */}
-    <Snackbar 
-      open={notification.open} 
-      autoHideDuration={4000} 
-      onClose={() => setNotification({ ...notification, open: false })}
-      anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-    >
-      <Alert 
-        onClose={() => setNotification({ ...notification, open: false })} 
-        severity={notification.severity} 
-        sx={{ width: '100%', borderRadius: "10px", fontWeight: 600 }}
+    <Box>
+      {/* 1. Thông báo Toast (Snackbar) */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
+        onClose={() => setNotification({ ...notification, open: false })}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        {notification.message}
-      </Alert>
-    </Snackbar>
-
-    {/* 2. Header: Tiêu đề & Nút Thêm */}
-    <Box
-      sx={{
-        mb: 2.5,
-        display: "flex",
-        alignItems: { xs: "flex-start", md: "center" },
-        justifyContent: "space-between",
-        gap: 2,
-        flexDirection: { xs: "column", md: "row" },
-      }}
-    >
-      <Box>
-        <Typography
-          sx={{
-            fontSize: 30,
-            fontWeight: 700,
-            color: textMain,
-            letterSpacing: "-0.03em",
-          }}
+        <Alert
+          onClose={() => setNotification({ ...notification, open: false })}
+          severity={notification.severity}
+          sx={{ width: '100%', borderRadius: "10px", fontWeight: 600 }}
         >
-          Quản lý Prompt
-        </Typography>
+          {notification.message}
+        </Alert>
+      </Snackbar>
 
-        <Typography sx={{ color: textMuted, mt: 0.5, fontSize: 15 }}>
-          Quản lý các kịch bản và prompt cho AI
-        </Typography>
+      {/* 2. Header: Tiêu đề & Nút Thêm */}
+      <Box
+        sx={{
+          mb: 2.5,
+          display: "flex",
+          alignItems: { xs: "flex-start", md: "center" },
+          justifyContent: "space-between",
+          gap: 2,
+          flexDirection: { xs: "column", md: "row" },
+        }}
+      >
+        <Box>
+          <Typography
+            sx={{
+              fontSize: 30,
+              fontWeight: 700,
+              color: textMain,
+              letterSpacing: "-0.03em",
+            }}
+          >
+            Quản lý Prompt
+          </Typography>
+
+          <Typography sx={{ color: textMuted, mt: 0.5, fontSize: 15 }}>
+            Quản lý các kịch bản và prompt cho AI
+          </Typography>
+        </Box>
+
+        <Button
+          size="small"
+          variant="contained"
+          startIcon={<Add sx={{ fontSize: 18 }} />}
+          onClick={() => setIsAddDialogOpen(true)}
+          sx={addButtonSx}
+        >
+          Thêm Prompt
+        </Button>
       </Box>
 
-      <Button
-        size="small"
-        variant="contained"
-        startIcon={<Add sx={{ fontSize: 18 }} />}
-        onClick={() => setIsAddDialogOpen(true)}
-        sx={addButtonSx}
+      {/* 3. Dialog Thêm mới */}
+      <Dialog
+        open={isAddDialogOpen}
+        onClose={() => {
+          setIsAddDialogOpen(false);
+          setFormData(initialFormState);
+        }}
+        fullWidth
+        maxWidth="md"
       >
-        Thêm Prompt
-      </Button>
-    </Box>
+        <DialogTitle sx={{ fontWeight: 700, color: textMain }}>
+          Thêm Prompt mới
+          <Typography sx={{ color: textMuted, fontSize: 14, mt: 0.5 }}>
+            Nhập thông tin prompt để thêm vào hệ thống
+          </Typography>
+        </DialogTitle>
 
-    {/* 3. Dialog Thêm mới */}
-    <Dialog
-      open={isAddDialogOpen}
-      onClose={() => {
-        setIsAddDialogOpen(false);
-        setFormData(initialFormState);
-      }}
-      fullWidth
-      maxWidth="md"
-    >
-      <DialogTitle sx={{ fontWeight: 700, color: textMain }}>
-        Thêm Prompt mới
-        <Typography sx={{ color: textMuted, fontSize: 14, mt: 0.5 }}>
-          Nhập thông tin prompt để thêm vào hệ thống
-        </Typography>
-      </DialogTitle>
+        <DialogContent>{renderFormFields()}</DialogContent>
 
-      <DialogContent>{renderFormFields()}</DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setIsAddDialogOpen(false);
+              setFormData(initialFormState);
+            }}
+            sx={cancelButtonSx}
+          >
+            Hủy
+          </Button>
 
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setIsAddDialogOpen(false);
-            setFormData(initialFormState);
-          }}
-          sx={cancelButtonSx}
-        >
-          Hủy
-        </Button>
+          <Button
+            variant="contained"
+            onClick={handleAdd}
+            disabled={!isFormValid}
+            sx={primaryButtonSx}
+          >
+            Thêm
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-        <Button
-          variant="contained"
-          onClick={handleAdd}
-          disabled={!isFormValid}
-          sx={primaryButtonSx}
-        >
-          Thêm
-        </Button>
-      </DialogActions>
-    </Dialog>
+      {/* 4. Dialog Cập nhật */}
+      <Dialog
+        open={!!editingPrompt}
+        onClose={() => {
+          setEditingPrompt(null);
+          setFormData(initialFormState);
+        }}
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: textMain }}>
+          Cập nhật Prompt
+          <Typography sx={{ color: textMuted, fontSize: 14, mt: 0.5 }}>
+            Chỉnh sửa thông tin prompt
+          </Typography>
+        </DialogTitle>
 
-    {/* 4. Dialog Cập nhật */}
-    <Dialog
-      open={!!editingPrompt}
-      onClose={() => {
-        setEditingPrompt(null);
-        setFormData(initialFormState);
-      }}
-      fullWidth
-      maxWidth="md"
-    >
-      <DialogTitle sx={{ fontWeight: 700, color: textMain }}>
-        Cập nhật Prompt
-        <Typography sx={{ color: textMuted, fontSize: 14, mt: 0.5 }}>
-          Chỉnh sửa thông tin prompt
-        </Typography>
-      </DialogTitle>
+        <DialogContent>{renderFormFields()}</DialogContent>
 
-      <DialogContent>{renderFormFields()}</DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setEditingPrompt(null);
+              setFormData(initialFormState);
+            }}
+            sx={cancelButtonSx}
+          >
+            Hủy
+          </Button>
 
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setEditingPrompt(null);
-            setFormData(initialFormState);
-          }}
-          sx={cancelButtonSx}
-        >
-          Hủy
-        </Button>
+          <Button
+            variant="contained"
+            onClick={handleUpdate}
+            disabled={!isFormValid}
+            sx={primaryButtonSx}
+          >
+            Cập nhật
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-        <Button
-          variant="contained"
-          onClick={handleUpdate}
-          disabled={!isFormValid}
-          sx={primaryButtonSx}
-        >
-          Cập nhật
-        </Button>
-      </DialogActions>
-    </Dialog>
+      {/* 5. Khung Tìm kiếm */}
+      <Card elevation={0} sx={cardSx}>
+        <CardContent sx={{ p: 2.5 }}>
+          <Typography sx={{ fontSize: 18, fontWeight: 700, color: textMain }}>
+            Tra cứu Prompt
+          </Typography>
 
-    {/* 5. Khung Tìm kiếm */}
-    <Card elevation={0} sx={cardSx}>
-      <CardContent sx={{ p: 2.5 }}>
-        <Typography sx={{ fontSize: 18, fontWeight: 700, color: textMain }}>
-          Tra cứu Prompt
-        </Typography>
+          <Typography sx={{ fontSize: 14, color: textMuted, mt: 0.5, mb: 2 }}>
+            Tìm kiếm prompt theo mã, tiêu đề hoặc mô tả
+          </Typography>
 
-        <Typography sx={{ fontSize: 14, color: textMuted, mt: 0.5, mb: 2 }}>
-          Tìm kiếm prompt theo mã, tiêu đề hoặc mô tả
-        </Typography>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Tìm kiếm..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search sx={{ color: "#9ca3af" }} />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={inputSx}
+          />
+        </CardContent>
+      </Card>
 
-        <TextField
-          fullWidth
-          size="small"
-          placeholder="Tìm kiếm..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search sx={{ color: "#9ca3af" }} />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={inputSx}
-        />
-      </CardContent>
-    </Card>
+      {/* 6. Bảng danh sách Prompt */}
+      <Card elevation={0} sx={{ ...cardSx, mb: 0 }}>
+        <CardContent sx={{ p: 2.5 }}>
+          <Typography
+            sx={{
+              fontSize: 18,
+              fontWeight: 700,
+              color: textMain,
+              mb: 2,
+            }}
+          >
+            Danh sách Prompt ({filteredPrompts.length})
+          </Typography>
 
-    {/* 6. Bảng danh sách Prompt */}
-    <Card elevation={0} sx={{ ...cardSx, mb: 0 }}>
-      <CardContent sx={{ p: 2.5 }}>
-        <Typography
-          sx={{
-            fontSize: 18,
-            fontWeight: 700,
-            color: textMain,
-            mb: 2,
-          }}
-        >
-          Danh sách Prompt ({filteredPrompts.length})
-        </Typography>
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{
+              border: `1px solid ${borderColor}`,
+              borderRadius: "14px",
+              overflow: "hidden",
+            }}
+          >
+            <Table>
+              <TableHead>
+                <TableRow sx={{ bgcolor: "#f9fafb" }}>
+                  {[
+                    "Mã Prompt",
+                    "Tiêu đề",
+                    "Phiên bản",
+                    "Trạng thái",
+                    "Ngày tạo",
+                    "Thao tác",
+                  ].map((head) => (
+                    <TableCell
+                      key={head}
+                      align={head === "Thao tác" ? "right" : "left"}
+                      sx={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: "#4b5563",
+                        borderBottom: `1px solid ${borderColor}`,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {head}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
 
-        <TableContainer
-          component={Paper}
-          elevation={0}
-          sx={{
-            border: `1px solid ${borderColor}`,
-            borderRadius: "14px",
-            overflow: "hidden",
-          }}
-        >
-          <Table>
-            <TableHead>
-              <TableRow sx={{ bgcolor: "#f9fafb" }}>
-                {[
-                  "Mã Prompt",
-                  "Tiêu đề",
-                  "Phiên bản",
-                  "Trạng thái",
-                  "Ngày tạo",
-                  "Thao tác",
-                ].map((head) => (
-                  <TableCell
-                    key={head}
-                    align={head === "Thao tác" ? "right" : "left"}
+              <TableBody>
+                {filteredPrompts.map((prompt) => (
+                  <TableRow
+                    key={prompt.id}
+                    hover
                     sx={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: "#4b5563",
-                      borderBottom: `1px solid ${borderColor}`,
-                      whiteSpace: "nowrap",
+                      "& td": {
+                        borderBottom: `1px solid ${borderColor}`,
+                      },
+                      "&:last-child td": {
+                        borderBottom: 0,
+                      },
                     }}
                   >
-                    {head}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {filteredPrompts.map((prompt) => (
-                <TableRow
-                  key={prompt.id}
-                  hover
-                  sx={{
-                    "& td": {
-                      borderBottom: `1px solid ${borderColor}`,
-                    },
-                    "&:last-child td": {
-                      borderBottom: 0,
-                    },
-                  }}
-                >
-                  <TableCell>
-                    <Typography
-                      sx={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: textMain,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {prompt.code}
-                    </Typography>
-                  </TableCell>
-
-                  <TableCell>
-                    <Typography
-                      sx={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: textMain,
-                      }}
-                    >
-                      {prompt.title}
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontSize: 12,
-                        color: textMuted,
-                        maxWidth: 320,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {prompt.description}
-                    </Typography>
-                  </TableCell>
-
-                  <TableCell>
-                    <Chip
-                      label={prompt.version}
-                      size="small"
-                      sx={{
-                        bgcolor: "#f3f4f6",
-                        color: textMain,
-                        fontWeight: 700,
-                      }}
-                    />
-                  </TableCell>
-
-                  <TableCell>
-                    <Chip
-                      label={getStatusLabel(prompt.status)}
-                      size="small"
-                      sx={{
-                        ...getStatusStyle(prompt.status),
-                        fontWeight: 700,
-                      }}
-                    />
-                  </TableCell>
-
-                  <TableCell>
-                    <Typography sx={{ fontSize: 13, color: textMuted, whiteSpace: "nowrap" }}>
-                      {prompt.createdAt ? new Date(prompt.createdAt).toLocaleDateString("vi-VN") : "—"}
-                    </Typography>
-                  </TableCell>
-                  
-                  <TableCell align="right">
-                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                      <Button
-                        variant="text"
-                        size="small"
-                        onClick={() => handleEdit(prompt)}
+                    <TableCell>
+                      <Typography
                         sx={{
-                          minWidth: 36,
-                          color: orange,
-                          "&:hover": {
-                            bgcolor: orangeLight,
-                          },
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: textMain,
+                          whiteSpace: "nowrap",
                         }}
                       >
-                        <Edit sx={{ fontSize: 18 }} />
-                      </Button>
-
-                      <Button
-                        variant="text"
-                        size="small"
-                        onClick={() => handleDelete(prompt.id)}
-                        sx={{
-                          minWidth: 36,
-                          color: "#dc2626",
-                          "&:hover": {
-                            bgcolor: "#fee2e2",
-                          },
-                        }}
-                      >
-                        <Delete sx={{ fontSize: 18 }} />
-                      </Button>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ))}
-
-              {filteredPrompts.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6}>
-                    <Box sx={{ py: 5, textAlign: "center" }}>
-                      <Typography sx={{ color: textMuted }}>
-                        Không tìm thấy Prompt nào.
+                        {prompt.code}
                       </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </CardContent>
-    </Card>
-  </Box>
-);
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography
+                        sx={{
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: textMain,
+                        }}
+                      >
+                        {prompt.title}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontSize: 12,
+                          color: textMuted,
+                          maxWidth: 320,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {prompt.description}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        label={prompt.version}
+                        size="small"
+                        sx={{
+                          bgcolor: "#f3f4f6",
+                          color: textMain,
+                          fontWeight: 700,
+                        }}
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        label={getStatusLabel(prompt.status)}
+                        size="small"
+                        sx={{
+                          ...getStatusStyle(prompt.status),
+                          fontWeight: 700,
+                        }}
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13, color: textMuted, whiteSpace: "nowrap" }}>
+                        {prompt.createdAt ? new Date(prompt.createdAt).toLocaleDateString("vi-VN") : "—"}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell align="right">
+                      <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                        <Button
+                          variant="text"
+                          size="small"
+                          onClick={() => handleEdit(prompt)}
+                          sx={{
+                            minWidth: 36,
+                            color: orange,
+                            "&:hover": {
+                              bgcolor: orangeLight,
+                            },
+                          }}
+                        >
+                          <Edit sx={{ fontSize: 18 }} />
+                        </Button>
+
+                        <Button
+                          variant="text"
+                          size="small"
+                          onClick={() => handleDelete(prompt.id)}
+                          sx={{
+                            minWidth: 36,
+                            color: "#dc2626",
+                            "&:hover": {
+                              bgcolor: "#fee2e2",
+                            },
+                          }}
+                        >
+                          <Delete sx={{ fontSize: 18 }} />
+                        </Button>
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                ))}
+
+                {filteredPrompts.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6}>
+                      <Box sx={{ py: 5, textAlign: "center" }}>
+                        <Typography sx={{ color: textMuted }}>
+                          Không tìm thấy Prompt nào.
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </CardContent>
+      </Card>
+    </Box>
+  );
 }
 
 const inputSx = {

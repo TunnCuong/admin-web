@@ -26,9 +26,18 @@ export function CategoriesProvider({ children }: { children: ReactNode }) {
 
   const refreshCategories = async () => {
     try {
-      const res = await apiRequest("/admin/categories");
+      const res = await apiRequest("/majors");
       if (res.success) {
-        setCategories(res.categories || []);
+        const rawList = res.majors || res.categories || [];
+        const mapped: Category[] = rawList.map((m: any) => ({
+          id: m.id,
+          tenNganh: m.name || m.tenNganh || "",
+          truong: m.category || m.truong || "—",
+          link: m.description || m.link || "",
+          nam: "2026",
+          xuHuong: "Ổn định",
+        }));
+        setCategories(mapped);
       }
     } catch (e) {
       console.error("Refresh categories error:", e);
@@ -43,14 +52,12 @@ export function CategoriesProvider({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated]);
 
-  const activeCategories = categories;
-
   return (
     <CategoriesContext.Provider
       value={{
         categories,
         setCategories,
-        activeCategories,
+        activeCategories: categories,
         refreshCategories,
       }}
     >
@@ -61,10 +68,8 @@ export function CategoriesProvider({ children }: { children: ReactNode }) {
 
 export function useCategories() {
   const context = useContext(CategoriesContext);
-
   if (!context) {
     throw new Error("useCategories must be used inside CategoriesProvider");
   }
-
   return context;
 }

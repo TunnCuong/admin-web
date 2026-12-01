@@ -75,7 +75,7 @@ export function AccountsPage() {
   const [tokenError, setTokenError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiRequest("/admin/accounts")
+    apiRequest("/accounts")
       .then(res => {
         if (res.success) {
           setAccounts(res.accounts || []);
@@ -86,7 +86,7 @@ export function AccountsPage() {
 
   const refreshAccounts = async () => {
     try {
-      const res = await apiRequest("/admin/accounts");
+      const res = await apiRequest("/accounts");
       if (res.success) {
         setAccounts(res.accounts || []);
       }
@@ -156,7 +156,7 @@ export function AccountsPage() {
       return;
     }
     try {
-      await apiRequest(`/admin/accounts/${editingAccount.id}`, {
+      await apiRequest(`/accounts/${editingAccount.id}`, {
         method: "PUT",
         body: JSON.stringify(formData)
       });
@@ -176,8 +176,8 @@ export function AccountsPage() {
     if (!account) return;
     const newStatus = account.trangThai === 1 ? 0 : 1;
     try {
-      const res = await apiRequest(`/admin/accounts/${id}`, {
-        method: "PUT",
+      const res = await apiRequest(`/accounts/${id}/status`, {
+        method: "PATCH",
         body: JSON.stringify({ trangThai: newStatus })
       });
       if (res.success) {
@@ -197,19 +197,19 @@ export function AccountsPage() {
     setNotification({ ...notification, open: false });
   };
 
-  const isFormValid = !hoTenError && !emailError && !tokenError && 
-                     (formData.hoTen && formData.hoTen.trim() !== "") &&
-                     (formData.email && formData.email.trim() !== "") &&
-                     (formData.token !== undefined && formData.token >= 0);
+  const isFormValid = !hoTenError && !emailError && !tokenError &&
+    (formData.hoTen && formData.hoTen.trim() !== "") &&
+    (formData.email && formData.email.trim() !== "") &&
+    (formData.token !== undefined && formData.token >= 0);
 
   const getInitials = (name: string) => {
     return name
       ? name
-          .split(" ")
-          .map((n) => n[0])
-          .join("")
-          .toUpperCase()
-          .slice(0, 2)
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
       : "US";
   };
 
@@ -221,9 +221,9 @@ export function AccountsPage() {
 
   return (
     <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box" }}>
-      <Snackbar 
-        open={notification.open} 
-        autoHideDuration={4000} 
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
         onClose={handleCloseNotification}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
@@ -270,7 +270,7 @@ export function AccountsPage() {
             Tra cứu tài khoản
           </Typography>
           <Typography sx={{ fontSize: 14, color: textMuted, mb: 2 }}>
-            Tìm kiếm theo họ tên, email 
+            Tìm kiếm theo họ tên, email
           </Typography>
           <TextField
             fullWidth
@@ -308,7 +308,6 @@ export function AccountsPage() {
           </Typography>
 
           <TableContainer component={Paper} elevation={0} sx={{ border: `1px solid ${borderColor}`, borderRadius: "14px", overflowX: "auto", width: "100%" }}>
-            {/* Đặt minWidth tối ưu về 750px để tự co giãn khít khung màn hình ngang */}
             <Table sx={{ minWidth: 750 }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: "#f9fafb" }}>
@@ -335,7 +334,7 @@ export function AccountsPage() {
 
                     <TableCell>
                       <Typography sx={{ fontSize: 13, color: textMuted, whiteSpace: "nowrap" }}>
-                          {account.ngayTao ? new Date(account.ngayTao).toLocaleDateString("vi-VN") : "—"}
+                        {account.ngayTao ? new Date(account.ngayTao).toLocaleDateString("vi-VN") : "—"}
                       </Typography>
                     </TableCell>
 
@@ -388,24 +387,24 @@ export function AccountsPage() {
 
                     {/* Hành động Thao tác */}
                     <TableCell align="right" sx={{ verticalAlign: "middle" }}>
-                      <Stack 
-                        direction="row" 
-                        spacing={1} 
-                        justifyContent="flex-end" 
-                        alignItems="center" 
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        justifyContent="flex-end"
+                        alignItems="center"
                       >
                         {/* Nút Sửa */}
-                        <Button 
-                          variant="text" 
-                          size="small" 
-                          onClick={() => handleEdit(account)} 
-                          sx={{ 
-                            minWidth: 36, 
-                            height: 32, // Đồng bộ chiều cao với nút kế bên
-                            p: 0, 
-                            color: orange, 
+                        <Button
+                          variant="text"
+                          size="small"
+                          onClick={() => handleEdit(account)}
+                          sx={{
+                            minWidth: 36,
+                            height: 32,
+                            p: 0,
+                            color: orange,
                             borderRadius: "8px",
-                            "&:hover": { bgcolor: orangeLight } 
+                            "&:hover": { bgcolor: orangeLight }
                           }}
                         >
                           <Edit sx={{ fontSize: 18 }} />
@@ -421,12 +420,12 @@ export function AccountsPage() {
                             fontWeight: 700,
                             fontSize: "13px",
                             whiteSpace: "nowrap",
-                            height: 32, 
-                            px: 1.5, 
+                            height: 32,
+                            px: 1.5,
                             borderRadius: "8px",
                             color: account.trangThai === 1 ? "#dc2626" : "#16a34a",
-                            "&:hover": { 
-                              bgcolor: account.trangThai === 1 ? "#fee2e2" : "#dcfce7" 
+                            "&:hover": {
+                              bgcolor: account.trangThai === 1 ? "#fee2e2" : "#dcfce7"
                             },
                           }}
                         >

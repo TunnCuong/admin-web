@@ -78,7 +78,7 @@ export function AnalyticsPage() {
 
   useEffect(() => {
     setLoading(true);
-    apiRequest("/admin/dashboard/stats")
+    apiRequest("/dashboard/stats")
       .then(res => {
         if (res.success) {
           // Parse metrics values

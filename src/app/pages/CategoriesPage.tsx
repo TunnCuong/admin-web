@@ -60,7 +60,7 @@ export function CategoriesPage() {
 
   const handleAdd = async () => {
     try {
-      await apiRequest("/admin/categories", {
+      await apiRequest("/majors", {
         method: "POST",
         body: JSON.stringify(formData)
       });
@@ -86,7 +86,7 @@ export function CategoriesPage() {
   const handleUpdate = async () => {
     if (!editingItem) return;
     try {
-      await apiRequest(`/admin/categories/${editingItem.id}`, {
+      await apiRequest(`/majors/${editingItem.id}`, {
         method: "PUT",
         body: JSON.stringify(formData)
       });
@@ -107,7 +107,7 @@ export function CategoriesPage() {
       )
     ) {
       try {
-        await apiRequest(`/admin/categories/${id}`, {
+        await apiRequest(`/majors/${id}`, {
           method: "DELETE"
         });
         await refreshCategories();
@@ -161,15 +161,15 @@ export function CategoriesPage() {
 
   return (
     <Box>
-      <Snackbar 
-        open={notification.open} 
-        autoHideDuration={4000} 
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
         onClose={() => setNotification({ ...notification, open: false })}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        <Alert 
-          onClose={() => setNotification({ ...notification, open: false })} 
-          severity={notification.severity} 
+        <Alert
+          onClose={() => setNotification({ ...notification, open: false })}
+          severity={notification.severity}
           sx={{ width: '100%' }}>
           {notification.message}
         </Alert>

@@ -68,7 +68,7 @@ export function CareersPage() {
 
   const refreshCareers = async () => {
     try {
-      const res = await apiRequest("/admin/careers");
+      const res = await apiRequest("/careers");
       if (res.success) {
         setCareers(res.careers || []);
       }
@@ -104,7 +104,7 @@ export function CareersPage() {
 
   const handleAdd = async () => {
     try {
-      await apiRequest("/admin/careers", {
+      await apiRequest("/careers", {
         method: "POST",
         body: JSON.stringify(formData)
       });
@@ -131,7 +131,7 @@ export function CareersPage() {
   const handleUpdate = async () => {
     if (!editingCareer) return;
     try {
-      await apiRequest(`/admin/careers/${editingCareer.id}`, {
+      await apiRequest(`/careers/${editingCareer.id}`, {
         method: "PUT",
         body: JSON.stringify(formData)
       });
@@ -148,7 +148,7 @@ export function CareersPage() {
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa nghề nghiệp này?")) {
       try {
-        await apiRequest(`/admin/careers/${id}`, {
+        await apiRequest(`/careers/${id}`, {
           method: "DELETE"
         });
         await refreshCareers();
@@ -232,14 +232,14 @@ export function CareersPage() {
 
   return (
     <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box" }}>
-      <Snackbar 
-        open={notification.open} 
-        autoHideDuration={4000} 
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
         onClose={() => setNotification({ ...notification, open: false })}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        <Alert 
-          onClose={() => setNotification({ ...notification, open: false })} 
+        <Alert
+          onClose={() => setNotification({ ...notification, open: false })}
           severity={notification.severity} sx={{ width: '100%' }}>
           {notification.message}
         </Alert>

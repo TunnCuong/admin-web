@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 // 🚀 ĐIỀU CHỈNH ĐƯỜNG DẪN IMPORT API CHO ĐÚNG VỚI VỊ TRÍ MỚI TRONG FOLDER ADMIN
-import { apiRequest } from "../services/api"; 
+import { apiRequest } from "../services/api";
 import {
   Box,
   Card,
@@ -103,7 +103,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     setLoading(true);
-    apiRequest("/admin/dashboard/stats")
+    apiRequest("/dashboard/stats")
       .then(res => {
         if (res.success) {
           // Lọc bỏ hẳn "Danh mục ngành" và "Nghề nghiệp" nếu API trả về trong mảng stats
